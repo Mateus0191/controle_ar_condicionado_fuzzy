@@ -8,7 +8,7 @@ temp_ambiente = ctrl.Antecedent(np.arange(10, 46, 1), 'temp_ambiente')
 presenca_pessoas = ctrl.Antecedent(np.arange(0, 11, 1), 'presenca_pessoas')
 potencia_ar = ctrl.Consequent(np.arange(0, 101, 1), 'potencia_ar')
 
-
+#Decidi usar gaussiana , pois a temperatura muda de forma gradual 
 temp_ambiente['frio'] = fuzz.gaussmf(temp_ambiente.universe, 15, 5)
 temp_ambiente['agradavel'] = fuzz.gaussmf(temp_ambiente.universe, 24, 4)
 temp_ambiente['quente'] = fuzz.gaussmf(temp_ambiente.universe, 38, 6)
@@ -35,7 +35,9 @@ simulacao_ar.input['presenca_pessoas'] = 7
 
 simulacao_ar.compute()
 
+#Resultado final
 print(f"Potência sugerida para o Ar: {simulacao_ar.output['potencia_ar']:.2f}%")
 potencia_ar.view(sim=simulacao_ar)
 plt.title("Saída Fuzzy: Potência do Ar-Condicionado")
 plt.show()
+
