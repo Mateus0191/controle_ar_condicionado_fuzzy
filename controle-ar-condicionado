@@ -1,0 +1,41 @@
+import numpy as np
+import skfuzzy as fuzz
+from skfuzzy import control as ctrl
+import matplotlib.pyplot as plt
+
+
+temp_ambiente = ctrl.Antecedent(np.arange(10, 46, 1), 'temp_ambiente')
+presenca_pessoas = ctrl.Antecedent(np.arange(0, 11, 1), 'presenca_pessoas')
+potencia_ar = ctrl.Consequent(np.arange(0, 101, 1), 'potencia_ar')
+
+
+temp_ambiente['frio'] = fuzz.gaussmf(temp_ambiente.universe, 15, 5)
+temp_ambiente['agradavel'] = fuzz.gaussmf(temp_ambiente.universe, 24, 4)
+temp_ambiente['quente'] = fuzz.gaussmf(temp_ambiente.universe, 38, 6)
+
+presenca_pessoas['pouca'] = fuzz.trimf(presenca_pessoas.universe, [0, 0, 4])
+presenca_pessoas['media'] = fuzz.trimf(presenca_pessoas.universe, [2, 5, 8])
+presenca_pessoas['lotado'] = fuzz.trimf(presenca_pessoas.universe, [6, 10, 10])
+
+potencia_ar['baixa'] = fuzz.trimf(potencia_ar.universe, [0, 0, 50])
+potencia_ar['media'] = fuzz.trimf(potencia_ar.universe, [20, 50, 80])
+potencia_ar['maxima'] = fuzz.trimf(potencia_ar.universe, [60, 100, 100])
+
+regra1 = ctrl.Rule(temp_ambiente['quente'] & presenca_pessoas['lotado'], potencia_ar['maxima'])
+regra2 = ctrl.Rule(temp_ambiente['frio'], potencia_ar['baixa'])
+regra3 = ctrl.Rule(temp_ambiente['agradavel'] & presenca_pessoas['media'], potencia_ar['media'])
+regra4 = ctrl.Rule(temp_ambiente['quente'] & presenca_pessoas['pouca'], potencia_ar['media'])
+
+
+ar_ctrl = ctrl.ControlSystem([regra1, regra2, regra3, regra4])
+simulacao_ar = ctrl.ControlSystemSimulation(ar_ctrl)
+
+simulacao_ar.input['temp_ambiente'] = 32
+simulacao_ar.input['presenca_pessoas'] = 7
+
+simulacao_ar.compute()
+
+print(f"Potência sugerida para o Ar: {simulacao_ar.output['potencia_ar']:.2f}%")
+potencia_ar.view(sim=simulacao_ar)
+plt.title("Saída Fuzzy: Potência do Ar-Condicionado")
+plt.show()
